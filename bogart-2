@@ -35,6 +35,7 @@ bars="${BOGART2_BARS:-$data/bars}" # a small program, see clean_bars
 
 window="" # the size of the small window; empty: full screen
 frame="${BOGART2_FRAME:-$data/frame.so}" # changes the frame of that window, see frame.c
+cover="${BOGART2_COVER:-$data/cover}" # keeps the screen black while the game starts, see cover.c
 
 usage() {
   cat <<'USAGE'
@@ -164,6 +165,9 @@ cmd_install() {
   if [ ! -f "$frame" ] && command -v gcc >/dev/null; then
     gcc -O2 -shared -fPIC -o "$frame" "$here/frame.c" -ldl 2>/dev/null || echo "Note: frame.c could not be compiled, so the small window will not have the game's name." >&2
   fi
+  if [ ! -x "$cover" ] && command -v gcc >/dev/null; then
+    gcc -O2 -o "$cover" "$here/cover.c" -lX11 -lXrandr 2>/dev/null || echo "Note: cover.c could not be compiled, so the screen flickers while the game starts." >&2
+  fi
   # Over what is there, so that progress saved next to the game stays
   mkdir -p "$game"
   for line in "${files[@]}"; do
@@ -247,6 +251,10 @@ cmd_play() { # alone | online
     clean_bars 9>&- &
   fi
   helpers+=($!)
+  if [ -x "$cover" ] && [ -x "$bars" ]; then
+    "$cover" "$wmclass" "$bars" 4 3 >/dev/null 2>&1 9>&- &
+    helpers+=($!)
+  fi
   cd "$game/$(dirname "$program")"
   file="${program##*/}"
   "$WINE" "$file" >"$data/wine.log" 2>&1 9>&- || true
@@ -258,7 +266,7 @@ cmd_play() { # alone | online
 cmd_choose() {
   local answer="" result=0
   if command -v zenity >/dev/null; then
-    answer="$(zenity --question --title="$title" --icon="$name" \
+    answer="$(zenity --question --no-wrap --title="$title" --icon="$name" \
       --text="How do you want to play?" --ok-label="Full Screen" --cancel-label="Cancel" \
       --extra-button="Small Window" 2>/dev/null)" || result=$?
     if [ "$answer" = "Small Window" ]; then
@@ -276,7 +284,7 @@ cmd_menu() {
   [ -f "$here/icon.png" ] || die "icon.png should be next to this script"
   mkdir -p "$share/applications" "$share/icons/hicolor/256x256/apps" "$data"
   # A copy, so that the menu entry keeps working when the download is deleted.
-  if [ "$here" != "$(cd "$data" && pwd)" ]; then cp -r "$here/$name" "$here/icon.png" "$here/bars.c" "$here/frame.c" "$data/"; fi
+  if [ "$here" != "$(cd "$data" && pwd)" ]; then cp -r "$here/$name" "$here/icon.png" "$here/bars.c" "$here/frame.c" "$here/cover.c" "$data/"; fi
   cp "$here/icon.png" "$share/icons/hicolor/256x256/apps/$name.png"
   cat > "$share/applications/$name.desktop" <<ENTRY
 [Desktop Entry]

@@ -85,7 +85,7 @@ There is also `overlays.default`, which adds `pkgs.bogart-2`.
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland zenity
+sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev zenity
 ```
 
 Then, in the folder with this README:
@@ -99,7 +99,7 @@ Then, in the folder with this README:
 ## Fedora
 
 ```sh
-sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland zenity
+sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel zenity
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -107,7 +107,7 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Arch
 
 ```sh
-sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland zenity
+sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr zenity
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -167,6 +167,9 @@ program, paints them black a few times while the game starts.
 **The small window.** The game itself only knows full screen. For the window, it gets an X server of
 its own (`Xwayland`), which is that window: the game fills its screen as always, and that is just
 the window. `frame.c` gives the window the name and icon of the game, and keeps its size.
+
+**While it starts,** the game shows a small window and white areas before its picture. `cover.c`, a
+small program, keeps the screen black until the picture is there.
 
 Tested in December 2026 with Wine 11.21 on NixOS with GNOME. The other systems are not tested.
 
