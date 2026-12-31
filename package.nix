@@ -15,6 +15,8 @@
 , p7zip
 , util-linux
 , xdotool
+, xwayland
+, zenity
   # Where the game is kept, e.g. "$HOME/Games/Bogart2".
   # null: ~/.local/share/bogart-2
 , gameFolder ? null
@@ -24,7 +26,7 @@ let
   wrapperArgs = [
     "--set" "BOGART2_PACKAGED" "1"
     "--prefix" "PATH" ":" (lib.makeBinPath [
-      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool
+      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool xwayland zenity
     ])
   ] ++ lib.optionals (gameFolder != null) [
     # Double quotes, so that $HOME in it works.
@@ -37,7 +39,7 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./bogart-2 ./icon.png ./bars.c ];
+    fileset = lib.fileset.unions [ ./bogart-2 ./icon.png ./bars.c ./frame.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
@@ -46,6 +48,7 @@ stdenv.mkDerivation {
   buildPhase = ''
     runHook preBuild
     $CC -O2 -Wall -Wextra -o bars bars.c -lX11
+    $CC -O2 -Wall -Wextra -shared -fPIC -o frame.so frame.c -ldl
     runHook postBuild
   '';
 
@@ -54,10 +57,12 @@ stdenv.mkDerivation {
       name = "bogart-2";
       desktopName = "Bogart 2: Return of Bogart";
       comment = "Bogart runs and jumps again";
-      exec = "bogart-2";
+      exec = "bogart-2 choose";
       icon = "bogart-2";
       categories = [ "Game" ];
       startupWMClass = "bogart 2 return of bogart.exe";
+      actions.full = { name = "Play in Full Screen"; exec = "bogart-2 play"; };
+      actions.window = { name = "Play in a Small Window"; exec = "bogart-2 window"; };
     })
   ];
 
@@ -66,11 +71,12 @@ stdenv.mkDerivation {
     install -Dm755 bogart-2 $out/bin/bogart-2
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/bogart-2.png
     install -Dm755 bars $out/libexec/bogart-2/bars
+    install -Dm755 frame.so $out/libexec/bogart-2/frame.so
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/bogart-2 ${lib.escapeShellArgs wrapperArgs} --set BOGART2_BARS $out/libexec/bogart-2/bars
+    wrapProgram $out/bin/bogart-2 ${lib.escapeShellArgs wrapperArgs} --set BOGART2_BARS $out/libexec/bogart-2/bars --set BOGART2_FRAME $out/libexec/bogart-2/frame.so
   '';
 
   meta = {

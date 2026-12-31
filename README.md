@@ -85,7 +85,7 @@ There is also `overlays.default`, which adds `pkgs.bogart-2`.
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev
+sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland zenity
 ```
 
 Then, in the folder with this README:
@@ -99,7 +99,7 @@ Then, in the folder with this README:
 ## Fedora
 
 ```sh
-sudo dnf install wine 7zip xdotool gcc libX11-devel
+sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland zenity
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -107,7 +107,7 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Arch
 
 ```sh
-sudo pacman -S wine 7zip xdotool gcc libx11
+sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland zenity
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -115,8 +115,8 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Other Linux
 
 Install Wine 10 or newer with support for 32-bit programs, and `7z` (or `bsdtar`) for the archive,
-`xdotool`, `gcc` with the headers of X11. Then use the same three commands as for
-[Debian](#debian-ubuntu-mint).
+`xdotool`, `gcc` with the headers of X11, `Xwayland`, `zenity`. Then use the same three commands as
+for [Debian](#debian-ubuntu-mint).
 
 ## Windows
 
@@ -133,10 +133,17 @@ Not tested here.
 actions in games made with this engine. In many of them, Ctrl + Y opens a window where you can
 choose other keys or a gamepad. Escape or Alt + F4 leaves the game.
 
+**Full screen or a small window:** the game asks when it starts. To skip the question, right-click
+the game in the app menu, or run `bogart-2 play` or `bogart-2 window`. The game's picture only has
+320x240 points. The window shows it at twice that size, without black bars; for another size, put it
+behind, for example `bogart-2 window 960x720`. The window needs a desktop with Wayland.
+
 All commands:
 
 ```
-bogart-2                  start the game
+bogart-2                  start the game; asks whether to use full screen or a window
+bogart-2 play             start it in full screen
+bogart-2 window [SIZE]    start it in a window, 640x480 if you don't say how large
 bogart-2 install [FILE]   set everything up
 bogart-2 menu             add the game to the app menu (not needed on NixOS)
 bogart-2 status           show what is installed where
@@ -156,6 +163,10 @@ The game gets a Wine folder of its own. It is not changed in any way.
 
 **The black bars.** White pieces of the game's window can stay beside the picture. `bars.c`, a small
 program, paints them black a few times while the game starts.
+
+**The small window.** The game itself only knows full screen. For the window, it gets an X server of
+its own (`Xwayland`), which is that window: the game fills its screen as always, and that is just
+the window. `frame.c` gives the window the name and icon of the game, and keeps its size.
 
 Tested in December 2026 with Wine 11.21 on NixOS with GNOME. The other systems are not tested.
 
